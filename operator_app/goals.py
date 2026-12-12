@@ -6,6 +6,9 @@ from decimal import Decimal, InvalidOperation
 from urllib.request import Request, urlopen
 
 PRODUCTS = {"keyboard": "KEYBOARD", "mouse": "MOUSE", "monitor": "MONITOR"}
+# USD amounts: ungrouped digits or conventional three-digit comma groups.
+MONEY = r"(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\.[0-9]{1,2})?"
+
 SCENARIOS = {"normal", "supplier_outage", "transient", "crash_after_order", "verification_mismatch", "timeout_after_commit"}
 
 
@@ -15,7 +18,7 @@ def parse_partial(text):
         raise ValueError("Use a goal of 1–500 characters.")
     match = re.fullmatch(
         r"\s*(?:buy|restock|purchase)\s+(?:(\d+)\s+)?(keyboards?|mice|mouse|monitors?)"
-        r"(?:\s+(?:within|under|with a budget of|for at most)\s+\$([\d,]+(?:\.\d{1,2})?))?\s*[.!]?\s*",
+        rf"(?:\s+(?:within|under|with a budget of|for at most)\s+\$({MONEY}))?\s*[.!]?\s*",
         text, re.I,
     )
     if not match:
@@ -53,7 +56,7 @@ def parse_goal(text):
         raise ValueError("Use a goal of at most 500 characters.")
     match = re.fullmatch(
         r"\s*(?:buy|restock|purchase)\s+(\d+)\s+(keyboards?|mice|mouse|monitors?)"
-        r"\s+(?:within|under|with a budget of|for at most)\s+\$([\d,]+(?:\.\d{1,2})?)\s*[.!]?\s*",
+        rf"\s+(?:within|under|with a budget of|for at most)\s+\$({MONEY})\s*[.!]?\s*",
         text, re.I,
     )
     if not match:
