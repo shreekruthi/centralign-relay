@@ -89,6 +89,14 @@ class HttpTests(unittest.TestCase):
         self.assertEqual(error.exception.code, 404)
         error.exception.close()
 
+    def test_malformed_budget_returns_400_without_creating_task(self):
+        before = len(self.runtime.store.tasks())
+        with self.assertRaises(HTTPError) as error:
+            self.post("/api/tasks", {"goal": "Buy 2 mice within $9,0"})
+        self.assertEqual(error.exception.code, 400)
+        error.exception.close()
+        self.assertEqual(len(self.runtime.store.tasks()), before)
+
     def test_unknown_task_returns_404(self):
         with self.assertRaises(HTTPError) as error:
             self.get("/api/tasks/missing")

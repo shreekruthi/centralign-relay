@@ -178,3 +178,12 @@ git push -u origin main
 Runtime databases, test scratch files and secrets are excluded by `.gitignore`. Review the source and recorded demo before using them in an application.
 
 License: [MIT](LICENSE).
+
+## Budget input validation
+
+Offline goals accept USD amounts as plain digits (`1234.56`) or groups of three
+digits (`1,234.56`), with at most two decimal places. Malformed grouping such as
+`9,0` is rejected rather than silently changing the budget. Missing budgets in
+partial goals still trigger clarification.
+
+Run `python -m unittest discover -s tests -v` for parser and HTTP regressions.
